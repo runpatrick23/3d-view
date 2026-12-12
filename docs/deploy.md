@@ -11,11 +11,13 @@ access control: anyone who has the link can open it.
 
 | Option | Repository can stay private | Notes |
 |---|---|---|
-| Cloudflare Pages, Netlify or Vercel | Yes | Free tiers are enough. Connect the repository, build command `npm run build`, output folder `dist` |
+| Cloudflare Pages, Netlify or Vercel | Yes | Connect the repository, build command `npm run build`, output folder `dist` |
 | GitHub Pages | Only on a paid GitHub plan | On a free plan the repository has to be public |
 | Your own server or an existing site | Yes | Upload `dist/` to a folder or a subdomain |
 
 ### GitHub Pages
+
+This repository is published this way, at <https://runpatrick23.github.io/3d-view/>.
 
 The built site is kept on the `gh-pages` branch (the contents of `dist/` plus an empty
 `.nojekyll` file). To switch it on: repository **Settings**, **Pages**, source **Deploy from a

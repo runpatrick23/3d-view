@@ -115,11 +115,14 @@ docs/                 generation, hosting, licences
   back a valid `.glb`.
 - Requests to Tencent are signed exactly as Tencent's own SDK signs them (a test pins the
   signature).
+- The published site (<https://runpatrick23.github.io/3d-view/>) was opened in desktop Chrome:
+  the sample figure draws and turns on the turntable, and the Face view, the Figurine finish
+  and the photo step all respond. The layout was also checked in a 500 pixel wide window.
 
 Not yet done:
 
-- The app has not been looked at in a browser yet. Everything above was checked without a
-  screen, so the first visual pass on a phone (iPhone Safari and Android Chrome) is still open.
+- A pass on real phones (iPhone Safari and Android Chrome). So far the published site has only
+  been looked at in desktop Chrome.
 - A live run against Tencent's API. It needs an API key, and it settles the open points listed
   in `server/README.md`.
 
