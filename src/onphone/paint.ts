@@ -79,28 +79,75 @@ export function spreadColours(photo: Pixels, matte: Float32Array, width: number,
   return out;
 }
 
+/** Blurs up and down only, counting just the pixels a mask selects. Three box passes. */
+function blurColumns(pixels: Pixels, mask: Float32Array, width: number, height: number, reach: number): Planes {
+  const size = width * height;
+  const planes: Planes = { r: new Float32Array(size), g: new Float32Array(size), b: new Float32Array(size), cover: Float32Array.from(mask) };
+  for (let i = 0; i < size; i++) {
+    planes.r[i] = pixels[i * 4] * mask[i];
+    planes.g[i] = pixels[i * 4 + 1] * mask[i];
+    planes.b[i] = pixels[i * 4 + 2] * mask[i];
+  }
+  const r = Math.max(1, Math.round(reach));
+  const column = new Float32Array(height);
+  const sums = new Float32Array(height + 1);
+  for (const plane of [planes.r, planes.g, planes.b, planes.cover]) {
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) column[y] = plane[y * width + x];
+      for (let pass = 0; pass < 3; pass++) {
+        for (let y = 0; y < height; y++) sums[y + 1] = sums[y] + column[y];
+        for (let y = 0; y < height; y++) {
+          const low = Math.max(0, y - r);
+          const high = Math.min(height, y + r + 1);
+          column[y] = (sums[high] - sums[low]) / (2 * r + 1);
+        }
+      }
+      for (let y = 0; y < height; y++) plane[y * width + x] = column[y];
+    }
+  }
+  return planes;
+}
+
 /**
  * Smooths the colours in a thin band along the outline. Seen from the side,
- * that band is stretched over the whole flank of the figure, and any sharp
- * detail in it turns into streaks. From the front the band is barely seen.
+ * that band is stretched over the whole flank of the figure, and any change
+ * from one row to the next turns into a streak. From the front the band is
+ * barely seen. Close to the outline the colours are also evened out up and
+ * down, which is what removes the streaks.
  */
 export function softenRim(front: Pixels, matte: Float32Array, width: number, height: number): Pixels {
   const size = width * height;
   const person = new Float32Array(size);
   for (let i = 0; i < size; i++) person[i] = matte[i] > 0.5 ? 1 : 0;
-  const reach = Math.max(2, height * 0.009);
-  const soft = blurWithin(front, person, width, height, reach);
+  const soft = blurWithin(front, person, width, height, Math.max(2, height * 0.009));
+  const tall = blurColumns(front, person, width, height, Math.max(3, height * 0.02));
   // How far inside the outline a pixel is: 0.5 on the outline, 1 well inside.
-  const depth = blur(person, width, height, Math.max(2, height * 0.012));
+  const depth = blur(person, width, height, Math.max(2, height * 0.016));
+  const ease = (value: number): number => {
+    const t = Math.min(1, Math.max(0, value));
+    return t * t * (3 - 2 * t);
+  };
   const out = new Uint8ClampedArray(front.length);
   for (let i = 0; i < size; i++) {
     const p = i * 4;
-    const cover = soft.cover[i];
-    const edge = Math.min(1, Math.max(0, (0.97 - depth[i]) / 0.4));
-    const amount = cover > 0.02 ? edge * edge * (3 - 2 * edge) : 0;
-    out[p] = front[p] + (soft.r[i] / (cover || 1) - front[p]) * amount;
-    out[p + 1] = front[p + 1] + (soft.g[i] / (cover || 1) - front[p + 1]) * amount;
-    out[p + 2] = front[p + 2] + (soft.b[i] / (cover || 1) - front[p + 2]) * amount;
+    let r = front[p];
+    let g = front[p + 1];
+    let b = front[p + 2];
+    if (soft.cover[i] > 0.02) {
+      const amount = ease((0.97 - depth[i]) / 0.4);
+      r += (soft.r[i] / soft.cover[i] - r) * amount;
+      g += (soft.g[i] / soft.cover[i] - g) * amount;
+      b += (soft.b[i] / soft.cover[i] - b) * amount;
+    }
+    if (tall.cover[i] > 0.02) {
+      const amount = ease((0.86 - depth[i]) / 0.3);
+      r += (tall.r[i] / tall.cover[i] - r) * amount;
+      g += (tall.g[i] / tall.cover[i] - g) * amount;
+      b += (tall.b[i] / tall.cover[i] - b) * amount;
+    }
+    out[p] = r;
+    out[p + 1] = g;
+    out[p + 2] = b;
     out[p + 3] = 255;
   }
   return out;

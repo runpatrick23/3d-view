@@ -89,7 +89,12 @@ export async function makeFigure(
       }
       halt();
     }
-    back ??= paintBack(front, fine, textureWidth, textureHeight, Math.round(mesh.box.top * textureHeight), Math.round(mesh.box.bottom * textureHeight));
+    back ??= softenRim(
+      paintBack(front, fine, textureWidth, textureHeight, Math.round(mesh.box.top * textureHeight), Math.round(mesh.box.bottom * textureHeight)),
+      fine,
+      textureWidth,
+      textureHeight,
+    );
     halt();
 
     const atlas = document.createElement('canvas');
