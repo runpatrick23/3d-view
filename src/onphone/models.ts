@@ -42,7 +42,7 @@ interface Library {
 }
 
 export interface Engine {
-  /** Where the models run: on the graphics chip, or on the processor. */
+  /** Where the depth model runs: on the graphics chip, or on the processor. */
   device: Device;
   /** How much of each pixel is the person, 0 to 1. */
   cutout(picture: Picture): Promise<Field>;
@@ -102,7 +102,9 @@ async function build(library: Library, device: Device, progress: (fraction: numb
     }
     progress(Math.min(1, loaded / Math.max(total, expected)));
   };
-  const cutoutModel = await library.pipeline('background-removal', CUTOUT_MODEL, { device, dtype: 'fp32', progress_callback: track });
+  // The cut-out model always runs on the processor: on the graphics chip it returned a torn,
+  // patchy outline in Chrome (December 2026), and on the processor it takes a second or two.
+  const cutoutModel = await library.pipeline('background-removal', CUTOUT_MODEL, { device: 'wasm', dtype: 'fp32', progress_callback: track });
   const depthModel = await library.pipeline('depth-estimation', DEPTH_MODEL, {
     device,
     dtype: device === 'webgpu' ? 'fp16' : 'q8',
