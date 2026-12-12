@@ -22,10 +22,14 @@ describe('the catalog', () => {
   it('accepts the catalog that ships with the app', () => {
     const catalog = parseCatalog(shipped);
     const entry = chooseAvatar(catalog, null);
-    expect(entry?.id).toBe('sample');
-    expect(entry?.sample).toBe(true);
-    expect(titleOf(entry!, 'es')).toBe('Figura de muestra');
-    expect(entry?.bytes).toBe(statSync(`public/avatars/${entry!.file}`).size);
+    expect(entry?.id).toBe('person');
+    expect(entry?.photo).toBe(true);
+    expect(entry?.credit).toContain('Unsplash');
+    expect(titleOf(entry!, 'es')).toBe('De una sola foto');
+    expect(chooseAvatar(catalog, 'sample')?.sample).toBe(true);
+    for (const avatar of catalog.avatars) {
+      expect(avatar.bytes, avatar.id).toBe(statSync(`public/avatars/${avatar.file}`).size);
+    }
   });
 
   it('drops entries whose file could point outside the avatars folder', () => {

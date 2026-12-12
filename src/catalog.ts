@@ -7,6 +7,8 @@ export interface AvatarEntry {
   title: Partial<Record<Lang, string>>;
   /** True for the stand-in figure that ships with the viewer. */
   sample?: boolean;
+  /** True when an image-to-3D engine made the figure from a photo, so parts of it are estimated. */
+  photo?: boolean;
   /** Degrees to turn the scan so it faces the camera at 0°. */
   frontDeg?: number;
   upAxis?: 'y' | 'z';
@@ -42,6 +44,7 @@ export function parseCatalog(data: unknown): Catalog {
       file: item.file,
       title: typeof item.title === 'object' && item.title ? (item.title as AvatarEntry['title']) : {},
       sample: item.sample === true,
+      photo: item.photo === true,
       frontDeg: typeof item.frontDeg === 'number' ? item.frontDeg : 0,
       upAxis: item.upAxis === 'z' ? 'z' : 'y',
       bytes: typeof item.bytes === 'number' && item.bytes > 0 ? item.bytes : undefined,

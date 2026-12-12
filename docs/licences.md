@@ -12,11 +12,28 @@ Everything the app ships is open source under a permissive licence, or was made 
 | Archivo typeface | SIL Open Font License 1.1 |
 | IBM Plex Mono typeface | SIL Open Font License 1.1 |
 | Sample figure, icons, interface | Made for this project |
+| Sample person (`sample-person.glb`) | See below |
 
 Build tools (Vite, TypeScript, Vitest, vite-plugin-pwa, glTF Transform) are MIT or Apache 2.0
 and are not part of what visitors download.
 
 Avatars created through Tencent HY 3D are covered by Tencent Cloud's terms for that service,
 which the account owner accepts when switching it on.
+
+## The sample person
+
+`public/avatars/sample-person.glb` shows a real person, so its sources are written down here.
+
+- **Photo:** "A man stands inside a bright white box" by Ben Iwara (@1hundredimages) on Unsplash,
+  used under the Unsplash License (free to use and to modify, also commercially).
+- **3D:** made from that one photo on 12 December 2026 with Tencent's Hunyuan3D-2.1 demo on
+  Hugging Face. The sides and the back are the engine's estimate.
+- **Changes:** `scripts/prepare-engine-scan.py --warm-skin` dropped the metal and roughness
+  picture, added smooth normals, undid the photo's cool studio grade on bare skin, and calmed
+  eyes and lips the engine drew lighter than the photo shows.
+
+The Unsplash License covers the photograph. It does not say the person in it agreed to being
+shown as a 3D figure, so treat this file as a stand-in for demonstrations and replace it with a
+scan of someone who agreed before the proof is shown widely.
 
 This repository has no licence file of its own, which means all rights are reserved.

@@ -85,7 +85,15 @@ function describe(): void {
   $('spec-figure').textContent = title;
   $('spec-triangles').textContent = triangles;
   $('spec-size').textContent = formatBytes(shown.bytes);
-  $('sample-note').hidden = !(shown.kind === 'catalog' && shown.entry?.sample);
+  const entry = shown.kind === 'catalog' ? shown.entry : null;
+  const note = $('sample-note');
+  const noteKey = entry?.photo ? 'info.photoNote' : 'info.sampleNote';
+  note.dataset.i18n = noteKey;
+  note.textContent = t(noteKey);
+  note.hidden = !(entry?.sample || entry?.photo);
+  const credit = $('credit');
+  credit.textContent = entry?.credit ?? '';
+  credit.hidden = !entry?.credit || !entry.photo;
 }
 
 function markLanguage(): void {

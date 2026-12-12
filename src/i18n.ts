@@ -33,6 +33,8 @@ const en = {
     'One scanned figure, opened on a phone, to turn and inspect the way a visitor would. No app to install and nothing to sign in to.',
   'info.sampleNote':
     'The figure shown is a stand-in made for this proof. A scan of a real person replaces it without any change to the viewer.',
+  'info.photoNote':
+    'This figure was made from a single photo of a model. The sides and the back are estimated, and the face is softer than a real scan would be.',
   'info.spec.figure': 'Figure',
   'info.spec.triangles': 'Triangles',
   'info.spec.size': 'File size',
@@ -125,6 +127,8 @@ const es: Record<Key, string> = {
     'Una figura escaneada, abierta en el teléfono, para girarla y examinarla como lo haría un visitante. Sin instalar una aplicación y sin iniciar sesión.',
   'info.sampleNote':
     'La figura que se muestra es un sustituto creado para esta prueba. El escaneo de una persona real la reemplaza sin cambiar nada en el visor.',
+  'info.photoNote':
+    'Esta figura se creó a partir de una sola foto de un modelo. Los lados y la espalda son una estimación, y el rostro es menos nítido que en un escaneo real.',
   'info.spec.figure': 'Figura',
   'info.spec.triangles': 'Triángulos',
   'info.spec.size': 'Tamaño',

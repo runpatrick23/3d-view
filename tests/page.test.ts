@@ -86,7 +86,7 @@ describe('the page', () => {
   });
 
   it('opens the sample and describes it', () => {
-    expect(calls).toContain('show:1018300');
+    expect(calls).toContain('show:1510596');
     expect(byId('fault').hidden).toBe(true);
     expect(byId('loader').classList.contains('is-done')).toBe(true);
     expect(byId('loader-value').textContent).toBe('100');
@@ -94,6 +94,8 @@ describe('the page', () => {
     expect(byId('spec-triangles').textContent).toBe('30,744');
     expect(byId('edge').textContent).toContain('30,744 tri');
     expect(byId('sample-note').hidden).toBe(false);
+    expect(byId('sample-note').textContent).toContain('single photo');
+    expect(byId('credit').textContent).toContain('Ben Iwara');
     expect(byId('hint').hidden).toBe(false);
     expect(byId('hint').textContent?.length).toBeGreaterThan(10);
   });
