@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" data-finish="colour">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Open a scanned figure on a phone, turn it through 360 degrees and zoom in." />
+    <meta name="theme-color" content="#ebe6de" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Avatar 3D" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <title>Avatar 3D</title>
+    <script type="module" crossorigin src="./assets/index-_egZBXzU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-_s8GyxN5.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <main class="stage" id="stage">
+      <div class="backdrop" aria-hidden="true"></div>
+      <canvas class="scene" id="scene" role="img" data-i18n-label="scene.label"></canvas>
+      <div class="marks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="edge" id="edge" aria-hidden="true"></p>
+    </main>
+
+    <header class="bar" id="bar">
+      <div class="mark">
+        <span class="mark__name">Avatar&nbsp;3D</span>
+        <span class="mark__meta" id="meta">&nbsp;</span>
+      </div>
+      <div class="bar__actions">
+        <button class="chip" id="open-capture" type="button">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 6.5h3l1.2-2h5.6l1.2 2h3v9H3z" />
+            <circle cx="10" cy="11" r="2.6" />
+          </svg>
+          <span data-i18n="bar.capture">New scan</span>
+        </button>
+        <button class="icon" id="open-info" type="button" data-i18n-label="bar.info">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 8.6v5.6" />
+            <path d="M10 5.6v.4" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <p class="hint" id="hint" hidden></p>
+
+    <footer class="deck" id="deck">
+      <div class="dial" id="dial" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" data-i18n-label="dial.label">
+        <div class="dial__head">
+          <span class="dial__caption" data-i18n="dial.caption">Angle</span>
+          <output class="dial__value" id="dial-value">000°</output>
+          <button class="spin" id="spin" type="button" aria-pressed="true" data-i18n-label="spin.label">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M15.6 10a5.6 5.6 0 1 1-1.9-4.2" />
+              <path d="M14.2 2.6v3.6h-3.6" />
+            </svg>
+          </button>
+        </div>
+        <div class="dial__tape">
+          <canvas id="dial-tape"></canvas>
+          <i class="dial__needle"></i>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" data-i18n-label="view.label">
+          <button type="button" data-preset="full" aria-pressed="true" data-i18n="view.full">Full</button>
+          <button type="button" data-preset="face" aria-pressed="false" data-i18n="view.face">Face</button>
+        </div>
+        <div class="seg" role="group" data-i18n-label="finish.label">
+          <button type="button" data-finish="colour" aria-pressed="true" data-i18n="finish.colour">Colour</button>
+          <button type="button" data-finish="figurine" aria-pressed="false" data-i18n="finish.figurine">Figurine</button>
+        </div>
+      </div>
+    </footer>
+
+    <div class="loader" id="loader" role="status" aria-live="polite">
+      <span class="loader__label" id="loader-label" data-i18n="loader.loading">Loading scan</span>
+      <span class="loader__value" id="loader-value">00</span>
+      <span class="loader__track"><i id="loader-bar"></i></span>
+    </div>
+
+    <div class="fault" id="fault" role="alert" hidden>
+      <h2 data-i18n="fault.title">The scan could not be opened</h2>
+      <p id="fault-text"></p>
+      <button class="button" id="fault-action" type="button"></button>
+    </div>
+
+    <dialog class="sheet" id="info" aria-labelledby="info-title">
+      <div class="sheet__head">
+        <h2 id="info-title" data-i18n="info.title">About this proof</h2>
+        <button class="icon" id="close-info" type="button" data-i18n-label="info.close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+        </button>
+      </div>
+      <div class="sheet__body">
+        <p class="lead" data-i18n="info.lead"></p>
+        <p class="note" id="sample-note" data-i18n="info.sampleNote" hidden></p>
+
+        <dl class="spec">
+          <div><dt data-i18n="info.spec.figure">Figure</dt><dd id="spec-figure">&nbsp;</dd></div>
+          <div><dt data-i18n="info.spec.triangles">Triangles</dt><dd id="spec-triangles">&nbsp;</dd></div>
+          <div><dt data-i18n="info.spec.size">File size</dt><dd id="spec-size">&nbsp;</dd></div>
+          <div><dt data-i18n="info.spec.format">Format</dt><dd data-i18n="info.spec.formatValue">glTF binary (.glb)</dd></div>
+        </dl>
+
+        <h3 data-i18n="info.move.title">Moving around</h3>
+        <dl class="spec spec--plain">
+          <div><dt data-i18n="info.move.turn">Turn</dt><dd data-i18n="info.move.turnHow"></dd></div>
+          <div><dt data-i18n="info.move.zoom">Zoom</dt><dd data-i18n="info.move.zoomHow"></dd></div>
+          <div><dt data-i18n="info.move.pan">Shift</dt><dd data-i18n="info.move.panHow"></dd></div>
+        </dl>
+
+        <h3 data-i18n="info.install.title">Keep it on the home screen</h3>
+        <p class="plain" id="install-ios" data-i18n="info.install.ios"></p>
+        <p class="plain" id="install-android" data-i18n="info.install.android"></p>
+        <p class="plain" id="install-done" data-i18n="info.install.done" hidden></p>
+        <button class="button" id="install" type="button" data-i18n="info.install.button" hidden>Install</button>
+
+        <h3 data-i18n="info.open.title">Preview another scan</h3>
+        <p class="plain" data-i18n="info.open.body"></p>
+        <label class="button button--quiet">
+          <input id="file" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden />
+          <span data-i18n="info.open.button">Choose a file</span>
+        </label>
+
+        <div class="sheet__foot">
+          <button class="button button--quiet" id="share" type="button" data-i18n="info.share">Share link</button>
+          <div class="seg seg--small" role="group" data-i18n-label="info.lang">
+            <button type="button" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" data-lang="es" aria-pressed="false">ES</button>
+          </div>
+        </div>
+        <p class="build" id="build"></p>
+      </div>
+    </dialog>
+
+    <section class="capture" id="capture" aria-labelledby="capture-title" hidden>
+      <header class="capture__bar">
+        <button class="icon" id="close-capture" type="button" data-i18n-label="capture.back">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" /></svg>
+        </button>
+        <h2 id="capture-title" data-i18n="capture.title">New scan</h2>
+        <span class="capture__count" id="capture-count"></span>
+      </header>
+      <div class="capture__body">
+        <p class="capture__lead" data-i18n="capture.lead"></p>
+        <ul class="tips">
+          <li data-i18n="capture.tip.wall"></li>
+          <li data-i18n="capture.tip.frame"></li>
+          <li data-i18n="capture.tip.pose"></li>
+          <li data-i18n="capture.tip.phone"></li>
+        </ul>
+        <div class="shots" id="shots"></div>
+      </div>
+      <footer class="capture__foot">
+        <p class="capture__status" id="capture-status" role="status" aria-live="polite"></p>
+        <label class="capture__code" id="capture-code" hidden>
+          <span data-i18n="capture.code">Access code</span>
+          <input id="capture-code-input" type="password" inputmode="text" autocomplete="off" />
+        </label>
+        <span class="loader__track capture__track" id="capture-track" hidden><i id="capture-bar"></i></span>
+        <div class="capture__actions">
+          <button class="button button--quiet" id="capture-share" type="button" data-i18n="capture.share" hidden>Share photo set</button>
+          <button class="button button--solid" id="capture-create" type="button" data-i18n="capture.create" disabled>Create avatar</button>
+        </div>
+      </footer>
+    </section>
+
+  </body>
+</html>
