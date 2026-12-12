@@ -80,7 +80,7 @@ async function pickDevice(): Promise<Device> {
   if (!gpu) return 'wasm';
   try {
     const adapter = await gpu.requestAdapter();
-    // The half-precision model is half the download; without it the processor route is lighter.
+    // The compact depth file needs half-precision support on the graphics chip.
     return adapter?.features.has('shader-f16') ? 'webgpu' : 'wasm';
   } catch {
     return 'wasm';
@@ -90,7 +90,7 @@ async function pickDevice(): Promise<Device> {
 async function build(library: Library, device: Device, progress: (fraction: number) => void): Promise<Engine> {
   const files = new Map<string, { loaded: number; total: number }>();
   // Rough sizes, so the bar moves evenly before every file has reported its own.
-  const expected = device === 'webgpu' ? 76e6 : 54e6;
+  const expected = device === 'webgpu' ? 32e6 : 40e6;
   const track = (info: Progress): void => {
     if (info.status !== 'progress' || !info.file || !info.total) return;
     files.set(`${info.name}/${info.file}`, { loaded: info.loaded ?? 0, total: info.total });
@@ -104,10 +104,14 @@ async function build(library: Library, device: Device, progress: (fraction: numb
   };
   // The cut-out model always runs on the processor: on the graphics chip it returned a torn,
   // patchy outline in Chrome (December 2026), and on the processor it takes a second or two.
-  const cutoutModel = await library.pipeline('background-removal', CUTOUT_MODEL, { device: 'wasm', dtype: 'fp32', progress_callback: track });
+  // Its half-precision file gives the same outline as the full one at half the download;
+  // its 8-bit file does not, so it is not used.
+  const cutoutModel = await library.pipeline('background-removal', CUTOUT_MODEL, { device: 'wasm', dtype: 'fp16', progress_callback: track });
+  // Depth: the compact file on the graphics chip (19 MB) and the 8-bit file on the processor
+  // (27 MB) both agree with the full model to within a fraction of a percent on the test photo.
   const depthModel = await library.pipeline('depth-estimation', DEPTH_MODEL, {
     device,
-    dtype: device === 'webgpu' ? 'fp16' : 'q8',
+    dtype: device === 'webgpu' ? 'q4f16' : 'q8',
     progress_callback: track,
   });
   progress(1);

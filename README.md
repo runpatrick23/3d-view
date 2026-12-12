@@ -79,7 +79,7 @@ uploaded: the photos never leave the device.
    back photo when one was taken, and is filled in from the front otherwise.
 
 The two models run with Transformers.js. The library comes from the jsDelivr CDN and the model
-files from Hugging Face's file host, about 60 MB on the first run, after which the browser
+files from Hugging Face's file host, about 45 MB on the first run, after which the browser
 keeps them. Phones with WebGPU use it; the rest fall back to WebAssembly, which is slower.
 Add `?engine=wasm` or `?engine=webgpu` to the link to force one.
 
@@ -141,6 +141,11 @@ docs/                 generation, hosting, licences
 - The on-phone figure code is tested on made-up input: the figure comes out closed, one unit
   tall, with the front and the back painted from their own halves of the colour picture, and
   it packs into a `.glb` the glTF reader accepts.
+- The on-phone step was run on the published site in desktop Chrome with the sample photo.
+  With the models already downloaded, the figure appears in about 3 seconds on the graphics
+  chip and about 5 seconds on the processor alone. From the front and at three quarters it
+  looks like the photo, with real volume; from the side it reads as a relief; the back is
+  filled in, or taken from the back photo when there is one.
 - The published site (<https://runpatrick23.github.io/3d-view/>) was opened in desktop Chrome:
   the sample figure draws and turns on the turntable, and the Face view, the Figurine finish
   and the photo step all respond. The layout was also checked in a 500 pixel wide window.

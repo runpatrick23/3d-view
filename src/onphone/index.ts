@@ -22,7 +22,7 @@ export class NoPersonError extends Error {
 
 const WORK_SIDE = 1024;
 const DEPTH_SIDE = 770;
-const TEXTURE_HEIGHT = 1536;
+const TEXTURE_HEIGHT = 2048;
 
 /** The photos a figure is made from. The front is needed; a back photo makes the back real instead of filled in. */
 export interface Photos {
