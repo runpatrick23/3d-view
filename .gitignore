@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev-dist/
+*.local
+.DS_Store
+
+# Secrets and local settings
+.env
+server/.env
+server/wrangler.toml
+.wrangler/

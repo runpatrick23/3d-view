@@ -1,0 +1,17 @@
+# Cloudflare Workers settings for the avatar service.
+# Copy to wrangler.toml, then:  npx wrangler deploy
+# Keys are stored as secrets, never in this file:
+#   npx wrangler secret put TENCENT_SECRET_ID
+#   npx wrangler secret put TENCENT_SECRET_KEY
+#   npx wrangler secret put ACCESS_CODE
+
+name = "avatar-service"
+main = "src/worker.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+ENGINE = "tencent"
+TENCENT_REGION = "ap-singapore"
+HY3D_EDITION = "pro"
+HY3D_FACE_COUNT = "300000"
+ALLOWED_ORIGINS = "https://your-site.example"
