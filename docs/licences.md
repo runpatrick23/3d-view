@@ -12,7 +12,7 @@ Everything the app ships is open source under a permissive licence, or was made 
 | Archivo typeface | SIL Open Font License 1.1 |
 | IBM Plex Mono typeface | SIL Open Font License 1.1 |
 | Sample figure, icons, interface | Made for this project |
-| Sample person (`sample-person.glb`) | See below |
+| Sample person (`sample-person-2.glb`) | See below |
 
 Build tools (Vite, TypeScript, Vitest, vite-plugin-pwa, glTF Transform) are MIT or Apache 2.0
 and are not part of what visitors download.
@@ -22,7 +22,7 @@ which the account owner accepts when switching it on.
 
 ## The sample person
 
-`public/avatars/sample-person.glb` shows a real person, so its sources are written down here.
+`public/avatars/sample-person-2.glb` shows a real person, so its sources are written down here.
 
 - **Photo:** "A man stands inside a bright white box" by Ben Iwara (@1hundredimages) on Unsplash,
   used under the Unsplash License (free to use and to modify, also commercially).
