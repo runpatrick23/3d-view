@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WebIO } from '@gltf-transform/core';
 import { writeGlb } from '../src/onphone/glb.ts';
 import { cropField, flipRows, personBox } from '../src/onphone/index.ts';
-import { paintBack, spreadColours } from '../src/onphone/paint.ts';
+import { paintBack, softenRim, spreadColours } from '../src/onphone/paint.ts';
 import { blur, buildRelief, inflate, largestBlob, resample, type Field } from '../src/onphone/relief.ts';
 
 /** A standing oval, soft at the edge, like the cut-out of a person. */
@@ -202,6 +202,22 @@ describe('the colours of the figure', () => {
       // No pure green from the room is left anywhere.
       expect(front[i * 4 + 1]).toBeLessThan(200);
     }
+  });
+
+  it('smooths a band along the outline and leaves the middle sharp', () => {
+    // Stripes one pixel tall: sharp detail everywhere.
+    const striped = new Uint8ClampedArray(width * height * 4);
+    for (let i = 0; i < width * height; i++) {
+      const row = Math.floor(i / width);
+      striped.set(row % 2 ? [220, 220, 220, 255] : [60, 60, 60, 255], i * 4);
+    }
+    const soft = softenRim(striped, matte, width, height);
+    const centre = (40 * width + 20) * 4;
+    expect(soft[centre]).toBe(striped[centre]);
+    // Just inside the left edge of the oval, the stripes are evened out.
+    const edge = (40 * width + 11) * 4;
+    const below = (41 * width + 11) * 4;
+    expect(Math.abs(soft[edge] - soft[below])).toBeLessThan(Math.abs(striped[edge] - striped[below]) * 0.5);
   });
 
   it('fills in a back that is a little darker than the front', () => {

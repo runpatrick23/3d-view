@@ -7,7 +7,7 @@
  */
 import { writeGlb } from './glb.ts';
 import { loadEngine, dropEngine, type Engine } from './models.ts';
-import { paintBack, spreadColours, type Pixels } from './paint.ts';
+import { paintBack, softenRim, spreadColours, type Pixels } from './paint.ts';
 import { buildRelief, largestBlob, resample, type Field, type ReliefOptions } from './relief.ts';
 
 export type Stage = 'engine' | 'person' | 'depth' | 'figure';
@@ -79,7 +79,7 @@ export async function makeFigure(
     const context = picture.getContext('2d') as CanvasRenderingContext2D;
     const pixels = context.getImageData(0, 0, textureWidth, textureHeight);
     const fine = resample(crop, textureWidth, textureHeight).data;
-    const front = spreadColours(pixels.data, fine, textureWidth, textureHeight);
+    const front = softenRim(spreadColours(pixels.data, fine, textureWidth, textureHeight), fine, textureWidth, textureHeight);
     let back: Pixels | null = null;
     if (photos.back) {
       try {
@@ -138,7 +138,8 @@ async function backFromPhoto(photo: Blob, engine: Engine, width: number, height:
   context.scale(-1, 1);
   context.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
   const pixels = context.getImageData(0, 0, width, height).data;
-  return spreadColours(pixels, flipRows(resample(cropField(matte, box), width, height).data, width, height), width, height);
+  const cut = flipRows(resample(cropField(matte, box), width, height).data, width, height);
+  return softenRim(spreadColours(pixels, cut, width, height), cut, width, height);
 }
 
 /** Flips every row of a field left to right. */

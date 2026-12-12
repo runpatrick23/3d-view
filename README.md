@@ -128,7 +128,7 @@ docs/                 generation, hosting, licences
 
 ## What has been checked
 
-- Type check, production build and 55 unit tests pass (`npm run build`, `npm test`).
+- Type check, production build and 56 unit tests pass (`npm run build`, `npm test`).
 - A test starts the real page script against the real `index.html` with the 3D engine replaced
   by a stand-in: the sample opens, the deck controls, the language switch and the photo step
   all respond as labelled.
