@@ -8,7 +8,7 @@ What it does, and why:
   * adds smooth normals, welded across the seams of the colour picture, so the
     figure does not show its seams when lit;
   * with --warm-skin, undoes a cool, desaturated studio grade on bare skin and
-    calms eyes and lips the engine drew much lighter than the photo shows.
+    repaints eyes and lips the engine left as pale, colourless patches.
 
 Needs Python 3 with numpy and Pillow. It is not part of the app build.
 """
@@ -19,11 +19,13 @@ import struct
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 # A tint that turns neutral grey into a natural brown without changing how light it is.
 SKIN_TINT = np.array([1.30, 0.95, 0.74], dtype=np.float32)
+EYE_COLOUR = np.array([0.105, 0.075, 0.062], dtype=np.float32)
+LIP_COLOUR = np.array([0.330, 0.185, 0.170], dtype=np.float32)
 
 
 def read_glb(path):
@@ -111,6 +113,13 @@ def texel_heights(positions, uvs, triangles, size, samples=220, seed=7):
     return heights, facing
 
 
+def spread(mask, reach=5):
+    """Grow a mask by a few texels and soften its edge, so no pale rim is left around it."""
+    picture = Image.fromarray((np.clip(mask, 0, 1) * 255).astype(np.uint8))
+    picture = picture.filter(ImageFilter.MaxFilter(reach)).filter(ImageFilter.GaussianBlur(1.2))
+    return np.asarray(picture).astype(np.float32) / 255.0
+
+
 def warm_skin(texture, heights, facing):
     rgb = np.asarray(texture).astype(np.float32) / 255.0
     high = rgb.max(axis=2)
@@ -126,17 +135,22 @@ def warm_skin(texture, heights, facing):
     body = ramp(heights, 0.10, 0.13)  # leaves shoes and socks alone
     skin = grey * body * ramp(luma, 0.07, 0.14) * (1 - ramp(luma, 0.50, 0.62))
 
-    # Eyes and lips on the face, drawn far lighter than the skin around them.
-    face = ramp(heights, 0.845, 0.86) * (1 - ramp(heights, 0.925, 0.94)) * ramp(facing, 0.0, 0.35)
-    pale = face * grey * ramp(luma, 0.40, 0.52)
-    calm = 0.36 + (luma - 0.40) * 0.35
-    luma_out = luma * (1 - pale) + calm * pale
-    scale = np.where(luma > 1e-4, luma_out / np.maximum(luma, 1e-4), 1)
-    rgb = rgb * scale[..., None]
-
-    amount = np.clip(skin + pale, 0, 1)[..., None]
-    tinted = (rgb @ LUMA)[..., None] * SKIN_TINT
+    amount = skin[..., None]
+    tinted = luma[..., None] * SKIN_TINT
     rgb = rgb * (1 - amount) + tinted * amount
+
+    # Eyes and lips: the engine drew them as pale, colourless patches on the front of the
+    # face. Paint the eyes dark and the lips a shade deeper than the skin around them.
+    front = grey * ramp(facing, 0.0, 0.35) * ramp(luma, 0.33, 0.42)
+    eyes = spread(front * ramp(heights, 0.893, 0.900) * (1 - ramp(heights, 0.925, 0.932)))
+    lips = spread(front * ramp(heights, 0.845, 0.853) * (1 - ramp(heights, 0.868, 0.876)))
+    # What is left of those pale patches (brow and lid edges) settles to the skin tone.
+    rest = spread(grey * ramp(facing, 0.0, 0.35) * ramp(luma, 0.31, 0.37)
+                  * ramp(heights, 0.845, 0.853) * (1 - ramp(heights, 0.935, 0.945)), reach=3)
+    for mask, colour in ((rest, SKIN_TINT * 0.285), (eyes, EYE_COLOUR), (lips, LIP_COLOUR)):
+        mask = mask[..., None]
+        rgb = rgb * (1 - mask) + colour * mask
+    amount = np.clip(skin + rest + eyes + lips, 0, 1)
     return Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)), float(amount.mean())
 
 

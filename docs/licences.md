@@ -29,8 +29,8 @@ which the account owner accepts when switching it on.
 - **3D:** made from that one photo on 12 December 2026 with Tencent's Hunyuan3D-2.1 demo on
   Hugging Face. The sides and the back are the engine's estimate.
 - **Changes:** `scripts/prepare-engine-scan.py --warm-skin` dropped the metal and roughness
-  picture, added smooth normals, undid the photo's cool studio grade on bare skin, and calmed
-  eyes and lips the engine drew lighter than the photo shows.
+  picture, added smooth normals, undid the photo's cool studio grade on bare skin, and repainted
+  the eyes and lips, which the engine had left as pale, colourless patches.
 
 The Unsplash License covers the photograph. It does not say the person in it agreed to being
 shown as a 3D figure, so treat this file as a stand-in for demonstrations and replace it with a

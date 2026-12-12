@@ -86,7 +86,7 @@ describe('the page', () => {
   });
 
   it('opens the sample and describes it', () => {
-    expect(calls).toContain('show:1510596');
+    expect(calls).toContain('show:1509772');
     expect(byId('fault').hidden).toBe(true);
     expect(byId('loader').classList.contains('is-done')).toBe(true);
     expect(byId('loader-value').textContent).toBe('100');
