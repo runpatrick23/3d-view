@@ -105,14 +105,23 @@ docs/                 generation, hosting, licences
 
 ## What has been checked
 
-- Type check, production build and unit tests pass (`npm run build`, `npm test`).
+- Type check, production build and 40 unit tests pass (`npm run build`, `npm test`).
+- A test starts the real page script against the real `index.html` with the 3D engine replaced
+  by a stand-in: the sample opens, the deck controls, the language switch and the photo step
+  all respond as labelled.
+- The sample figure loads in the same glTF loader the app uses: 30,744 triangles, 1.83 m tall,
+  feet on the ground.
 - The service was run locally with its test engine: a job goes from queued to done and hands
   back a valid `.glb`.
 - Requests to Tencent are signed exactly as Tencent's own SDK signs them (a test pins the
   signature).
 
-Not yet done: a live run against Tencent's API (it needs an API key), and a pass on real
-phones (iPhone Safari and Android Chrome).
+Not yet done:
+
+- The app has not been looked at in a browser yet. Everything above was checked without a
+  screen, so the first visual pass on a phone (iPhone Safari and Android Chrome) is still open.
+- A live run against Tencent's API. It needs an API key, and it settles the open points listed
+  in `server/README.md`.
 
 ## The sample figure
 

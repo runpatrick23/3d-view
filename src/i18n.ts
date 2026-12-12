@@ -98,7 +98,7 @@ const es: Record<Key, string> = {
   'meta.local': 'Archivo local',
   'meta.new': 'Nuevo escaneo',
   'scene.label': 'Figura tridimensional. Arrastra para girarla, pellizca para acercar.',
-  'bar.capture': 'Nuevo escaneo',
+  'bar.capture': 'Escanear',
   'bar.info': 'Información y opciones',
   'hint.touch': 'Arrastra para girar · Pellizca para acercar · Doble toque para ver el detalle',
   'hint.mouse': 'Arrastra para girar · Desplaza para acercar · Doble clic para ver el detalle',
@@ -170,7 +170,7 @@ const es: Record<Key, string> = {
   'capture.ready': 'Todo listo para crear el avatar.',
   'capture.offline':
     'La creación del avatar aún no está conectada en esta versión. Las fotos se quedan en este teléfono hasta que las compartas.',
-  'capture.share': 'Compartir las fotos',
+  'capture.share': 'Compartir fotos',
   'capture.shareFail': 'Este navegador no permite compartir.',
   'capture.preparing': 'Preparando las fotos',
   'capture.sending': 'Enviando las fotos',

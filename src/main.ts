@@ -380,16 +380,21 @@ function wireSheet(): void {
   const share = $<HTMLButtonElement>('share');
   share.addEventListener('click', async () => {
     const url = location.href;
-    try {
-      if (navigator.share) {
+    if (navigator.share) {
+      try {
         await navigator.share({ title: t('app.title'), url });
         return;
+      } catch (error) {
+        // Closing the share sheet is a choice; anything else falls back to copying.
+        if ((error as DOMException).name === 'AbortError') return;
       }
+    }
+    try {
       await navigator.clipboard.writeText(url);
       share.textContent = t('info.shared');
       window.setTimeout(() => (share.textContent = t('info.share')), 2200);
     } catch {
-      // The visitor closed the share sheet, or the browser refused; nothing to do.
+      // The browser refused both; the address bar still has the link.
     }
   });
 
@@ -448,25 +453,37 @@ async function wireCapture(): Promise<void> {
  * the scan was already downloaded, so it is asked for once more here.
  */
 function keepForOffline(url: string): void {
-  if (!('serviceWorker' in navigator) || navigator.serviceWorker.controller) return;
+  const workers = serviceWorkers();
+  if (!workers || workers.controller) return;
   const warm = (): void => {
     for (const address of [url, `${BASE}avatars/index.json`, `${BASE}config.json`]) {
       void fetch(address).catch(() => undefined);
     }
   };
-  void navigator.serviceWorker.ready
+  void workers.ready
     .then(() => {
-      if (navigator.serviceWorker.controller) warm();
-      else navigator.serviceWorker.addEventListener('controllerchange', warm, { once: true });
+      if (workers.controller) warm();
+      else workers.addEventListener('controllerchange', warm, { once: true });
     })
     .catch(() => undefined);
 }
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+/** Service workers, or null where the browser or an embedding page does not allow them. */
+function serviceWorkers(): ServiceWorkerContainer | null {
+  try {
+    return 'serviceWorker' in navigator ? navigator.serviceWorker : null;
+  } catch {
+    return null;
+  }
+}
+
+if (import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE }).catch(() => {
-      // Some embedded previews do not allow service workers; the viewer works without one.
-    });
+    serviceWorkers()
+      ?.register(`${BASE}sw.js`, { scope: BASE })
+      .catch(() => {
+        // Some embedded previews do not allow service workers; the viewer works without one.
+      });
   });
 }
 

@@ -91,7 +91,6 @@ export class AvatarViewer {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(FOV, 1, 0.02, 60);
   private readonly controls: OrbitControls;
-  private readonly timer = new THREE.Clock();
   private readonly loader: GLTFLoader;
   private readonly draco: DRACOLoader;
   private readonly ktx2: KTX2Loader;
@@ -116,6 +115,7 @@ export class AvatarViewer {
   private touching = false;
   private touched = false;
   private dirty = true;
+  private lastFrame = performance.now();
   private lastAzimuth = Number.NaN;
   private width = 1;
   private height = 1;
@@ -226,7 +226,7 @@ export class AvatarViewer {
     this.controls.panSpeed = 0.9;
     this.controls.zoomToCursor = true;
     this.controls.minPolarAngle = 22 * DEG;
-    this.controls.maxPolarAngle = 93 * DEG;
+    this.controls.maxPolarAngle = 90 * DEG;
     this.controls.autoRotateSpeed = -1.6;
     this.controls.addEventListener('start', this.handleStart);
     this.controls.addEventListener('end', this.handleEnd);
@@ -265,7 +265,7 @@ export class AvatarViewer {
     const centre = box.getCenter(new THREE.Vector3());
 
     let triangles = 0;
-    let maxAnisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    const maxAnisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     model.traverse((node) => {
       const mesh = node as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -276,7 +276,6 @@ export class AvatarViewer {
       if (!geometry.attributes.normal) geometry.computeVertexNormals();
       for (const material of asArray(mesh.material)) tuneScanMaterial(material, maxAnisotropy);
     });
-    maxAnisotropy = 0;
 
     // Centre the scan over the turntable, feet on the disc, at a fixed height.
     const pivot = new THREE.Group();
@@ -391,7 +390,9 @@ export class AvatarViewer {
   // ---------------------------------------------------------------- frame
 
   private readonly tick = (): void => {
-    const dt = Math.min(this.timer.getDelta(), 0.1);
+    const now = performance.now();
+    const dt = Math.min((now - this.lastFrame) / 1000, 0.1);
+    this.lastFrame = now;
     const flying = this.advanceFlight();
     const moved = this.controls.update(dt);
     this.keepTargetOnFigure();
