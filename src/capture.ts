@@ -1,4 +1,6 @@
 import { t, type Key } from './i18n';
+import type { Stage } from './onphone/index.ts';
+import type { ReliefOptions } from './onphone/relief.ts';
 import {
   AccessCodeError,
   SHOT_VIEWS,
@@ -33,8 +35,8 @@ export interface CaptureHost {
   endpoint: string;
   /** Which finish the visitor is looking at; a figurine needs no colour. */
   finish: () => 'colour' | 'figurine';
-  /** Shows a finished avatar in the viewer. */
-  showModel: (data: ArrayBuffer) => Promise<void>;
+  /** Shows a finished avatar in the viewer. `onPhone` says it was built on this device from the photos. */
+  showModel: (data: ArrayBuffer, onPhone?: boolean) => Promise<void>;
   closed: () => void;
 }
 
@@ -50,6 +52,7 @@ export class CaptureFlow {
   private readonly count: HTMLElement;
   private readonly create: HTMLButtonElement;
   private readonly share: HTMLButtonElement;
+  private readonly sample: HTMLButtonElement;
   private readonly track: HTMLElement;
   private readonly bar: HTMLElement;
   private readonly codeRow: HTMLElement;
@@ -64,6 +67,7 @@ export class CaptureFlow {
     this.count = find('capture-count');
     this.create = find('capture-create');
     this.share = find('capture-share');
+    this.sample = find('capture-sample');
     this.track = find('capture-track');
     this.bar = find('capture-bar');
     this.codeRow = find('capture-code');
@@ -75,6 +79,7 @@ export class CaptureFlow {
     find<HTMLButtonElement>('close-capture').addEventListener('click', () => this.close());
     this.create.addEventListener('click', () => void this.submit());
     this.share.addEventListener('click', () => void this.sharePhotos());
+    this.sample.addEventListener('click', () => void this.useSample());
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') this.close();
     });
@@ -109,7 +114,10 @@ export class CaptureFlow {
     }
     this.count.textContent = t('capture.count', { n: this.photos.size });
     this.create.disabled = !this.photos.has('front') || this.busy !== null;
-    const fallback: Key = this.photos.has('front') ? 'capture.ready' : 'capture.needFront';
+    // The sample photo is for trying the on-phone step without a camera or a person at hand.
+    this.sample.hidden = this.host.endpoint !== '' || this.photos.has('front') || this.busy !== null || !this.share.hidden;
+    const ready: Key = this.host.endpoint ? 'capture.ready' : 'capture.readyPhone';
+    const fallback: Key = this.photos.has('front') ? ready : 'capture.needFront';
     this.status.textContent = t(this.message?.key ?? fallback);
     this.status.classList.toggle('is-error', this.message?.error === true);
   }
@@ -196,9 +204,8 @@ export class CaptureFlow {
     if (this.busy || !this.photos.has('front')) return;
     const endpoint = this.host.endpoint;
     if (!endpoint) {
-      // No avatar service is connected to this build: say so, and offer the photos.
-      this.share.hidden = false;
-      this.say('capture.offline');
+      // No avatar service is connected to this build: build the figure on this phone.
+      await this.buildHere();
       return;
     }
 
@@ -254,6 +261,66 @@ export class CaptureFlow {
     }
   }
 
+  /** Builds the figure in this browser from the front photo (and the back photo, if there is one). */
+  private async buildHere(): Promise<void> {
+    this.busy = new AbortController();
+    const signal = this.busy.signal;
+    this.share.hidden = true;
+    try {
+      this.say('capture.phone.engine');
+      this.setProgress(0.02);
+      const { makeFigure } = await import('./onphone/index.ts');
+      const steps: Record<Stage, { key: Key; from: number; to: number }> = {
+        engine: { key: 'capture.phone.engine', from: 0.02, to: 0.6 },
+        person: { key: 'capture.phone.person', from: 0.62, to: 0.72 },
+        depth: { key: 'capture.phone.depth', from: 0.74, to: 0.88 },
+        figure: { key: 'capture.phone.figure', from: 0.9, to: 0.97 },
+      };
+      const model = await makeFigure(
+        { front: this.photos.get('front') as File, back: this.photos.get('back') },
+        (stage, fraction) => {
+          if (signal.aborted) return;
+          const step = steps[stage];
+          if (this.message?.key !== step.key) this.say(step.key);
+          this.setProgress(step.from + (step.to - step.from) * (fraction ?? 0));
+        },
+        signal,
+        reliefFromLink(),
+      );
+      await this.host.showModel(model, true);
+      this.message = null;
+      this.busy = null;
+      this.setProgress(null);
+      this.render();
+      this.close();
+    } catch (error) {
+      this.busy = null;
+      this.setProgress(null);
+      if (signal.aborted) {
+        this.message = null;
+        this.render();
+      } else if ((error as Error)?.name === 'NoPersonError') {
+        this.say('capture.phone.noPerson', true);
+      } else {
+        console.error(error);
+        this.share.hidden = false;
+        this.say('capture.phone.failed', true);
+      }
+    }
+  }
+
+  /** Puts a sample photo in the front slot, to try the step without a camera. */
+  private async useSample(): Promise<void> {
+    try {
+      const response = await fetch('samples/person.jpg');
+      if (!response.ok) throw new Error(String(response.status));
+      this.setPhoto('front', new File([await response.blob()], 'sample-person.jpg', { type: 'image/jpeg' }));
+    } catch (error) {
+      console.error(error);
+      this.say('capture.badPhoto', true);
+    }
+  }
+
   /** Hands the photo set to another app (mail, files, a chat) with the phone's share sheet. */
   private async sharePhotos(): Promise<void> {
     const files = SHOT_VIEWS.flatMap((view) => {
@@ -271,6 +338,17 @@ export class CaptureFlow {
       this.share.hidden = false;
     }
   }
+}
+
+/** Lets the shape be tuned from the address bar while testing, for example ?relief=0.04&rows=320. */
+function reliefFromLink(): Partial<ReliefOptions> {
+  const out: Partial<ReliefOptions> = {};
+  const search = new URLSearchParams(location.search);
+  for (const key of ['rows', 'roundness', 'maxHalfDepth', 'relief', 'reach', 'fine', 'backScale'] as const) {
+    const value = Number(search.get(key));
+    if (search.has(key) && Number.isFinite(value) && value > 0) out[key] = value;
+  }
+  return out;
 }
 
 function storedCode(): string | null {

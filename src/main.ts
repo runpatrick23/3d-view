@@ -28,6 +28,8 @@ interface InstallPromptEvent extends Event {
 /** What is on the turntable right now, kept so the texts can be rewritten in another language. */
 interface Shown {
   kind: 'catalog' | 'local' | 'new';
+  /** True when the figure was built on this device from the visitor's own photo. */
+  onPhone?: boolean;
   entry?: AvatarEntry;
   name?: string;
   bytes: number;
@@ -87,10 +89,10 @@ function describe(): void {
   $('spec-size').textContent = formatBytes(shown.bytes);
   const entry = shown.kind === 'catalog' ? shown.entry : null;
   const note = $('sample-note');
-  const noteKey = entry?.photo ? 'info.photoNote' : 'info.sampleNote';
+  const noteKey: Key = shown.onPhone ? 'info.phoneNote' : entry?.photo ? 'info.photoNote' : 'info.sampleNote';
   note.dataset.i18n = noteKey;
   note.textContent = t(noteKey);
-  note.hidden = !(entry?.sample || entry?.photo);
+  note.hidden = !(entry?.sample || entry?.photo || shown.onPhone);
   const credit = $('credit');
   credit.textContent = entry?.credit ?? '';
   credit.hidden = !entry?.credit || !entry.photo;
@@ -232,10 +234,10 @@ async function openFromLink(): Promise<void> {
   }
 }
 
-async function openBuffer(data: ArrayBuffer, kind: 'local' | 'new', name?: string): Promise<void> {
+async function openBuffer(data: ArrayBuffer, kind: 'local' | 'new', name?: string, onPhone = false): Promise<void> {
   if (!viewer) return;
   const stats = await viewer.show(data, '');
-  shown = { kind, name, bytes: data.byteLength, stats };
+  shown = { kind, name, bytes: data.byteLength, stats, onPhone };
   fault.hidden = true;
   describe();
 }
@@ -447,7 +449,7 @@ async function wireCapture(): Promise<void> {
   capture = new CaptureFlow($('capture'), {
     endpoint,
     finish: () => finish,
-    showModel: (data) => openBuffer(data, 'new'),
+    showModel: (data, onPhone) => openBuffer(data, 'new', undefined, onPhone),
     closed: () => viewer?.invalidate(),
   });
   $('open-capture').addEventListener('click', () => capture?.open());

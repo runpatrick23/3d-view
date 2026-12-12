@@ -35,6 +35,8 @@ const en = {
     'The figure shown is a stand-in made for this proof. A scan of a real person replaces it without any change to the viewer.',
   'info.photoNote':
     'This figure was made from a single photo of a model. The sides and the back are estimated, and the face is softer than a real scan would be.',
+  'info.phoneNote':
+    'This figure was built on this device from your photo. The front is the photo itself. The depth is estimated, and the back is filled in unless a back photo was taken.',
   'info.spec.figure': 'Figure',
   'info.spec.triangles': 'Triangles',
   'info.spec.size': 'File size',
@@ -78,9 +80,15 @@ const en = {
   'capture.create': 'Create avatar',
   'capture.needFront': 'Start with the front photo.',
   'capture.ready': 'Ready to create the avatar.',
-  'capture.offline':
-    'Avatar creation is not connected on this build yet. The photos stay on this phone until you share them.',
   'capture.share': 'Share photo set',
+  'capture.sample': 'Use a sample photo',
+  'capture.readyPhone': 'Ready. The figure is built on this phone, from the front photo and the back photo if there is one.',
+  'capture.phone.engine': 'Getting the 3D engine ready. The first time, it downloads about 60 MB.',
+  'capture.phone.person': 'Finding the person in the photo',
+  'capture.phone.depth': 'Reading the shape of the body',
+  'capture.phone.figure': 'Building the figure',
+  'capture.phone.noPerson': 'No person was found in that photo. Use one that shows the whole body.',
+  'capture.phone.failed': 'This phone could not build the figure. Try again, or share the photo set.',
   'capture.shareFail': 'Sharing is not available in this browser.',
   'capture.preparing': 'Preparing photos',
   'capture.sending': 'Sending photos',
@@ -129,6 +137,8 @@ const es: Record<Key, string> = {
     'La figura que se muestra es un sustituto creado para esta prueba. El escaneo de una persona real la reemplaza sin cambiar nada en el visor.',
   'info.photoNote':
     'Esta figura se creó a partir de una sola foto de un modelo. Los lados y la espalda son una estimación, y el rostro es menos nítido que en un escaneo real.',
+  'info.phoneNote':
+    'Esta figura se creó en este dispositivo a partir de tu foto. El frente es la propia foto. La profundidad es una estimación, y la espalda se rellena si no se tomó una foto de espalda.',
   'info.spec.figure': 'Figura',
   'info.spec.triangles': 'Triángulos',
   'info.spec.size': 'Tamaño',
@@ -172,9 +182,15 @@ const es: Record<Key, string> = {
   'capture.create': 'Crear avatar',
   'capture.needFront': 'Empieza por la foto de frente.',
   'capture.ready': 'Todo listo para crear el avatar.',
-  'capture.offline':
-    'La creación del avatar aún no está conectada en esta versión. Las fotos se quedan en este teléfono hasta que las compartas.',
   'capture.share': 'Compartir fotos',
+  'capture.sample': 'Usar una foto de muestra',
+  'capture.readyPhone': 'Todo listo. La figura se crea en este teléfono, con la foto de frente y la de espalda si la hay.',
+  'capture.phone.engine': 'Preparando el motor 3D. La primera vez descarga unos 60 MB.',
+  'capture.phone.person': 'Buscando a la persona en la foto',
+  'capture.phone.depth': 'Leyendo la forma del cuerpo',
+  'capture.phone.figure': 'Construyendo la figura',
+  'capture.phone.noPerson': 'No se encontró a nadie en esa foto. Usa una que muestre el cuerpo entero.',
+  'capture.phone.failed': 'Este teléfono no pudo crear la figura. Inténtalo de nuevo o comparte las fotos.',
   'capture.shareFail': 'Este navegador no permite compartir.',
   'capture.preparing': 'Preparando las fotos',
   'capture.sending': 'Enviando las fotos',

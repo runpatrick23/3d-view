@@ -12,6 +12,10 @@ Everything the app ships is open source under a permissive licence, or was made 
 | Archivo typeface | SIL Open Font License 1.1 |
 | IBM Plex Mono typeface | SIL Open Font License 1.1 |
 | Sample figure, icons, interface | Made for this project |
+| Transformers.js (runs the models in the browser, loaded from jsDelivr) | Apache 2.0 |
+| ONNX Runtime Web (loaded by Transformers.js from jsDelivr) | MIT |
+| MODNet cut-out model (`Xenova/modnet`, loaded from Hugging Face) | Apache 2.0 |
+| Depth Anything V2 Small depth model (`onnx-community/depth-anything-v2-small`, loaded from Hugging Face) | Apache 2.0 |
 | Sample person (`sample-person-2.glb`) | See below |
 
 Build tools (Vite, TypeScript, Vitest, vite-plugin-pwa, glTF Transform) are MIT or Apache 2.0
@@ -32,8 +36,11 @@ which the account owner accepts when switching it on.
   picture, added smooth normals, undid the photo's cool studio grade on bare skin, and repainted
   the eyes and lips, which the engine had left as pale, colourless patches.
 
+`public/samples/person.jpg` is the same photograph, offered by "Use a sample photo" to try the
+photo step without a camera.
+
 The Unsplash License covers the photograph. It does not say the person in it agreed to being
-shown as a 3D figure, so treat this file as a stand-in for demonstrations and replace it with a
+shown as a 3D figure, so treat these files as a stand-in for demonstrations and replace them with a
 scan of someone who agreed before the proof is shown widely.
 
 This repository has no licence file of its own, which means all rights are reserved.

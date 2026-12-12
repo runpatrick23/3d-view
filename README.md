@@ -65,11 +65,33 @@ rigs look consistent side by side.
 ## Create an avatar from phone photos
 
 "New scan" guides the person holding the phone through four photos: front, left side, back,
-right side. Only the front is required. The app shrinks the photos, sends them to the avatar
-service in `server/`, shows progress, and opens the finished avatar in the viewer.
+right side. Only the front is required. There are two ways the photos become a figure.
 
-The service is a small program that holds the API key and talks to the 3D engine, so the key
-never reaches a phone. It is switched off until you connect it:
+### On the phone itself (the default)
+
+With no avatar service connected, the figure is built in the phone's browser. Nothing is
+uploaded: the photos never leave the device.
+
+1. A cut-out model finds the person in the front photo.
+2. A depth model estimates how near each part of the body is.
+3. The app shapes a closed figure from the outline and the depth, and paints it. The front is
+   the photo itself, so skin, face and clothes are the person's own. The back comes from the
+   back photo when one was taken, and is filled in from the front otherwise.
+
+The two models run with Transformers.js. The library comes from the jsDelivr CDN and the model
+files from Hugging Face's file host, about 60 MB on the first run, after which the browser
+keeps them. Phones with WebGPU use it; the rest fall back to WebAssembly, which is slower.
+Add `?engine=wasm` or `?engine=webgpu` to the link to force one.
+
+What to expect: a figure with real volume that reads well from the front and from three
+quarters. It is a relief with two sides rather than a full scan, so a pure side view is
+approximate and hidden parts are guessed. "Use a sample photo" tries the step without a camera.
+
+### Through the avatar service
+
+The service in `server/` hands the photos to a full 3D engine, which gives a true 360 degree
+model. It holds the API key, so the key never reaches a phone. It is switched off until you
+connect it:
 
 1. Set up the service: [server/README.md](server/README.md).
 2. Put its address in `public/config.json`:
@@ -78,8 +100,7 @@ never reaches a phone. It is switched off until you connect it:
    { "generationEndpoint": "https://avatar-service.your-site.example" }
    ```
 
-Until then, "New scan" still takes the four photos and offers to share them as a set, which is
-enough to rehearse the capture with a team member.
+With an address set, "Create avatar" sends the photos there instead of building on the phone.
 
 How the pieces fit, the engine that is connected today, and what is still unproven:
 [docs/generation.md](docs/generation.md).
@@ -92,10 +113,12 @@ src/main.ts           wires the page together
 src/viewer.ts         the 3D stage: lights, turntable, camera, gestures, finishes
 src/dial.ts           the angle dial
 src/capture.ts        the four guided photos
+src/onphone/          builds a figure from a photo in the browser, with no server
 src/generate.ts       talks to the avatar service
 src/catalog.ts        which scan a link opens
 src/i18n.ts           English and Spanish
 public/avatars/       scans and their list
+public/samples/       the sample photo for trying the photo step
 public/config.json    address of the avatar service
 server/               the avatar service
 scripts/              builds the sample figure and the icons
@@ -105,7 +128,7 @@ docs/                 generation, hosting, licences
 
 ## What has been checked
 
-- Type check, production build and 40 unit tests pass (`npm run build`, `npm test`).
+- Type check, production build and 55 unit tests pass (`npm run build`, `npm test`).
 - A test starts the real page script against the real `index.html` with the 3D engine replaced
   by a stand-in: the sample opens, the deck controls, the language switch and the photo step
   all respond as labelled.
@@ -115,6 +138,9 @@ docs/                 generation, hosting, licences
   back a valid `.glb`.
 - Requests to Tencent are signed exactly as Tencent's own SDK signs them (a test pins the
   signature).
+- The on-phone figure code is tested on made-up input: the figure comes out closed, one unit
+  tall, with the front and the back painted from their own halves of the colour picture, and
+  it packs into a `.glb` the glTF reader accepts.
 - The published site (<https://runpatrick23.github.io/3d-view/>) was opened in desktop Chrome:
   the sample figure draws and turns on the turntable, and the Face view, the Figurine finish
   and the photo step all respond. The layout was also checked in a 500 pixel wide window.
